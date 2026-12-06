@@ -1,0 +1,22 @@
+name: Weekly Dune report
+on:
+  schedule:
+    - cron: '0 8 * * 1'   # Monday 09:00 Prague (winter time)
+  workflow_dispatch:
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: history
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node analyze.mjs history --telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

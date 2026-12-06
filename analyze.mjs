@@ -1,7 +1,24 @@
 // Analyse when Cinema City opens new Dune dates / showtimes / releases seats.
 // Usage: node analyze.mjs            (reads the history the GitHub monitor collects)
 //        node analyze.mjs ./history  (reads a local folder instead)
-const SRC = process.argv[2] || 'https://raw.githubusercontent.com/IrinaGaly/dune-imax-monitor/data';
+// Add --telegram to send the report via the bot (needs TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID).
+const TG = process.argv.includes('--telegram');
+const SRC = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'https://raw.githubusercontent.com/IrinaGaly/dune-imax-monitor/data';
+const out = [];
+const origLog = console.log;
+console.log = (...a) => { out.push(a.join(' ')); if (!TG) origLog(...a); };
+process.on('beforeExit', async () => {
+  if (!TG || !out.length) return;
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let body = out.join('\n').trim();
+  if (body.length > 3800) body = body.slice(0, 3800) + '\n…(run node analyze.mjs for the full report)';
+  const r = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, parse_mode: 'HTML', text: `📊 <b>Weekly Dune report</b>\n<pre>${esc(body)}</pre>` }),
+  });
+  origLog(r.ok ? 'sent to Telegram' : `telegram failed ${r.status} ${await r.text()}`);
+  process.exit(r.ok ? 0 : 1);
+});
 const TZ = 'Europe/Prague';
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -51,7 +68,8 @@ const count = (arr, f) => arr.reduce((m, x) => ((m[f(x)] = (m[f(x)] || 0) + 1), 
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
 
 const [changes, runs] = await Promise.all([load('changes.csv'), load('runs.csv')]);
-if (!runs.length) { console.log('No history yet – the monitor needs to run for a while first.'); process.exit(0); }
+if (!runs.length) console.log('No history yet – the monitor needs to run for a while first.');
+else {
 
 const first = local(runs[0].checked_at_utc), last = local(runs.at(-1).checked_at_utc);
 console.log(`\n🎬 Dune – Cinema City Prague history`);
@@ -94,3 +112,4 @@ if (rel.length) {
   histogram('how long before the show', ['8+ days', '4–7 days', '2–3 days', '1 day', 'same day'], before);
 }
 console.log('');
+}
