@@ -1,7 +1,7 @@
 name: Dune IMAX seat monitor
 on:
   schedule:
-    - cron: '*/10 * * * *'   # GitHub may delay scheduled runs by a few minutes
+    - cron: '*/30 * * * *'   # GitHub may delay scheduled runs by a few minutes
   workflow_dispatch:
 concurrency:
   group: monitor
