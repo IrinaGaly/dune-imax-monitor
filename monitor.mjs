@@ -1,0 +1,174 @@
+// Cinema City – Dune: Part Three IMAX seat monitor (all Prague cinemas, all dates)
+// Alerts (does NOT buy) when good seats appear. Run: node monitor.mjs  (or: node monitor.mjs --once)
+import { chromium } from 'playwright';
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+
+// ---------------- settings ----------------
+const CFG = {
+  filmId: '8105s2r',                 // Duna: část třetí
+  cityGroup: 'prague',               // all Prague Cinema City locations (IMAX is currently only at Flora)
+  auditoriumMatch: /IMAX/i,
+  minStartHour: 10,                  // skip 9:00 morning shows
+  minRow: Number(process.env.MIN_ROW || 5), // row 5 and further back
+  seatFrom: 8, seatTo: 15,           // seat numbers 8..15 (center block)
+  wantSeats: 3,                      // ideal
+  minSeats: 2,                       // also alert for 2 together
+  intervalMin: Number(process.env.INTERVAL_MIN || 5),
+  fullRecheckMin: 30,                // re-read seat maps even if availability unchanged
+  ntfyTopic: process.env.NTFY_TOPIC || '',  // optional phone push via ntfy.sh app
+  stateFile: new URL('./state.json', import.meta.url),
+};
+const API = 'https://www.cinemacity.cz/cz/data-api-service/v1/quickbook/10101';
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+// ------------------------------------------
+
+const log = (...a) => console.log(new Date().toLocaleString('cs-CZ'), ...a);
+const state = fs.existsSync(CFG.stateFile)
+  ? JSON.parse(fs.readFileSync(CFG.stateFile, 'utf8'))
+  : { knownEvents: {}, alerted: {}, firstRun: true };
+const save = () => fs.writeFileSync(CFG.stateFile, JSON.stringify(state, null, 2));
+
+async function getJson(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+  if (!r.ok) throw new Error(`${r.status} ${url}`);
+  return (await r.json()).body;
+}
+
+let cinemas = null;
+async function listShowtimes() {
+  cinemas ??= (await getJson(`${API}/cinemas/with-event/until/2027-12-31?attr=&lang=cs_CZ`)).cinemas
+    .filter((c) => c.groupId === CFG.cityGroup);
+  // every date on which Dune plays anywhere in Prague – a newly opened day shows up here first
+  const { dates } = await getJson(`${API}/dates/in-group/${CFG.cityGroup}/with-film/${CFG.filmId}/until/2027-12-31?attr=&lang=cs_CZ`);
+  const newDates = dates.filter((d) => !(state.knownDates || []).includes(d));
+  if (newDates.length && state.knownDates && !state.firstRun) notify('📅 New Dune dates opened!', newDates.join(', '));
+  state.knownDates = dates;
+  const out = [];
+  for (const d of dates) for (const c of cinemas) {
+    const { events } = await getJson(`${API}/film-events/in-cinema/${c.id}/at-date/${d}?attr=&lang=cs_CZ`);
+    for (const e of events) {
+      e.cinemaName = c.displayName.split(',')[0];
+      if (e.filmId !== CFG.filmId || !CFG.auditoriumMatch.test(e.auditorium)) continue;
+      if (new Date(e.eventDateTime).getHours() < CFG.minStartHour) continue;
+      out.push(e);
+    }
+  }
+  return out;
+}
+
+// Open the real booking page in a headless browser and capture seat plan + live status.
+async function readSeatMap(browser, ev) {
+  const ctx = await browser.newContext({ userAgent: UA, locale: 'cs-CZ' });
+  const page = await ctx.newPage();
+  let plan, status;
+  page.on('response', async (r) => {
+    const u = r.url();
+    try {
+      if (u.includes('/api/seats/seatplan')) plan = await r.json();
+      if (u.includes('/api/seats/seats-status')) status = (await r.json()).seats;
+    } catch {}
+  });
+  try {
+    await page.goto(`https://www.cinemacity.cz/cz/booking-router/launch/${ev.cinemaId}/${ev.id}?lang=cs`,
+      { waitUntil: 'domcontentloaded', timeout: 60000 });
+    for (let i = 0; i < 60 && !(plan && status); i++) await page.waitForTimeout(500);
+  } finally {
+    await ctx.close();
+  }
+  if (!plan || !status) throw new Error('seat map did not load');
+  return { plan, status };
+}
+
+// Find runs of adjacent free seats in the wanted zone.
+function findBlocks({ plan, status }) {
+  const blocks = [];
+  const step = (plan.rd?.seatRadius || 30) * 2;
+  for (const [sk, sec] of Object.entries(plan.S)) for (const g of Object.values(sec.G)) {
+    for (const [rk, row] of Object.entries(g.R)) {
+      const rowNum = parseInt(row.n, 10);
+      if (!(rowNum >= CFG.minRow)) continue;
+      const seats = Object.entries(row.S)
+        .map(([k, s]) => ({ num: parseInt(s.n, 10), cx: s.rd.cx, free: `${sk}_${k}_${rk}` in status }))
+        .sort((a, b) => a.cx - b.cx);
+      let run = [];
+      const flush = () => { if (run.length >= CFG.minSeats) blocks.push({ row: rowNum, seats: run.map((s) => s.num) }); run = []; };
+      for (const s of seats) {
+        const ok = s.free && s.num >= CFG.seatFrom && s.num <= CFG.seatTo;
+        const adjacent = run.length && Math.abs(s.cx - run[run.length - 1].cx) <= step * 1.1;
+        if (!ok) { flush(); continue; }
+        if (run.length && !adjacent) flush();
+        run.push(s);
+      }
+      flush();
+    }
+  }
+  return blocks;
+}
+
+const pending = [];
+function notify(title, msg, url) {
+  log('🔔', title, '-', msg);
+  if (process.platform === 'darwin') {
+    execFile('osascript', ['-e', `display notification ${JSON.stringify(msg)} with title ${JSON.stringify(title)} sound name "Glass"`], () => {});
+    execFile('say', [title], () => {});
+  }
+  if (CFG.ntfyTopic) {
+    pending.push(fetch(`https://ntfy.sh/${CFG.ntfyTopic}`, {
+      method: 'POST', body: url ? `${msg}\n${url}` : msg,
+      headers: { Title: title, Priority: 'urgent', Tags: 'film_projector', ...(url ? { Click: url } : {}) },
+    }).catch((e) => log('ntfy failed', e.message)));
+  }
+}
+
+const fmt = (e) => (e.cinemaName && !/Flora/.test(e.cinemaName) ? e.cinemaName + ' ' : '') + new Date(e.eventDateTime).toLocaleString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+async function check(browser) {
+  const events = await listShowtimes();
+  log(`${events.length} IMAX showtimes (from ${CFG.minStartHour}:00)`);
+
+  // 1) new showtimes / dates
+  const fresh = events.filter((e) => !state.knownEvents[e.id]);
+  if (fresh.length && !state.firstRun) {
+    notify('🎬 New Dune IMAX showtimes!', fresh.map(fmt).join(', '), fresh[0].bookingRouterLaunchLink);
+  }
+
+  // 2) seat maps
+  for (const e of events) {
+    const prev = state.knownEvents[e.id];
+    const due = !prev || prev.ratio !== e.availabilityRatio || Date.now() - (prev.checkedAt || 0) > CFG.fullRecheckMin * 60e3;
+    state.knownEvents[e.id] = { ...prev, when: e.eventDateTime, ratio: e.availabilityRatio };
+    if (e.soldOut || e.availabilityRatio === 0 || !due) continue;
+    try {
+      const blocks = findBlocks(await readSeatMap(browser, e));
+      state.knownEvents[e.id].checkedAt = Date.now();
+      const best = Math.max(0, ...blocks.map((b) => b.seats.length));
+      const desc = blocks.map((b) => `row ${b.row}: ${b.seats.join(',')}`).join(' | ');
+      log(`  ${fmt(e)}  free ${(e.availabilityRatio * 100).toFixed(0)}%  ${desc || 'no good seats'}`);
+      const key = desc;
+      if (blocks.length && state.alerted[e.id] !== key) {
+        notify(best >= CFG.wantSeats ? `🍿 ${best} seats together – Dune IMAX ${fmt(e)}` : `2 seats together – Dune IMAX ${fmt(e)}`,
+          desc, e.bookingRouterLaunchLink);
+        log('  BOOK:', e.bookingRouterLaunchLink);
+      }
+      state.alerted[e.id] = blocks.length ? key : undefined;
+    } catch (err) {
+      log(`  ${fmt(e)}  seat map error: ${err.message}`);
+    }
+    await new Promise((r) => setTimeout(r, 1500)); // be polite
+  }
+  state.firstRun = false;
+  save();
+}
+
+const browser = await chromium.launch({ headless: !process.env.HEADED });
+const once = process.argv.includes('--once');
+log(`Watching Dune IMAX in Prague: rows ${CFG.minRow}+, seats ${CFG.seatFrom}-${CFG.seatTo}, ${CFG.minSeats}+ together, every ${CFG.intervalMin} min`);
+do {
+  try { await check(browser); } catch (e) { log('check failed:', e.message); }
+  if (once) break;
+  const jitter = Math.random() * 60e3;
+  await new Promise((r) => setTimeout(r, CFG.intervalMin * 60e3 + jitter));
+} while (true);
+await Promise.all(pending);
+await browser.close();
