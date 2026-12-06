@@ -6,12 +6,19 @@ on:
 concurrency:
   group: monitor
   cancel-in-progress: false
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Check out history (data branch)
+        uses: actions/checkout@v4
+        with:
+          ref: data
+          path: history
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -34,6 +41,15 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TZ: Europe/Prague
+          HISTORY_DIR: history
+      - name: Save history
+        if: always()
+        working-directory: history
+        run: |
+          git config user.name "dune-monitor-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || { git commit -q -m "check $(date -u +%FT%TZ)"; git pull -q --rebase; git push -q; }
       - name: Save state
         if: always()
         uses: actions/cache/save@v4
