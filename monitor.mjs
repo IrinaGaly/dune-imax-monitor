@@ -17,6 +17,8 @@ const CFG = {
   intervalMin: Number(process.env.INTERVAL_MIN || 5),
   fullRecheckMin: 30,                // re-read seat maps even if availability unchanged
   ntfyTopic: process.env.NTFY_TOPIC || '',  // optional phone push via ntfy.sh app
+  tgToken: process.env.TELEGRAM_BOT_TOKEN || '', // optional Telegram bot
+  tgChat: process.env.TELEGRAM_CHAT_ID || '',
   stateFile: new URL('./state.json', import.meta.url),
 };
 const API = 'https://www.cinemacity.cz/cz/data-api-service/v1/quickbook/10101';
@@ -112,6 +114,13 @@ function notify(title, msg, url) {
   if (process.platform === 'darwin') {
     execFile('osascript', ['-e', `display notification ${JSON.stringify(msg)} with title ${JSON.stringify(title)} sound name "Glass"`], () => {});
     execFile('say', [title], () => {});
+  }
+  if (CFG.tgToken && CFG.tgChat) {
+    const text = `${title}\n${msg}${url ? `\n\n👉 Book: ${url}` : ''}`;
+    pending.push(fetch(`https://api.telegram.org/bot${CFG.tgToken}/sendMessage`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: CFG.tgChat, text, disable_web_page_preview: true }),
+    }).then((r) => r.ok || log('telegram failed', r.status)).catch((e) => log('telegram failed', e.message)));
   }
   if (CFG.ntfyTopic) {
     pending.push(fetch(`https://ntfy.sh/${CFG.ntfyTopic}`, {
