@@ -19,7 +19,9 @@ const CFG = {
   ntfyTopic: process.env.NTFY_TOPIC || '',  // optional phone push via ntfy.sh app
   tgToken: process.env.TELEGRAM_BOT_TOKEN || '', // optional Telegram bot
   tgChat: process.env.TELEGRAM_CHAT_ID || '',
-  stateFile: new URL('./state.json', import.meta.url),
+  stateFile: new URL(process.env.STATE_FILE || './state.json', import.meta.url),
+  activeHours: process.env.ACTIVE_HOURS || '',     // e.g. "10-18": only run in this window (Mac mode)
+  openBrowser: !!process.env.OPEN_BROWSER,         // open the booking page in your Chrome on a seat alert
 };
 const API = 'https://www.cinemacity.cz/cz/data-api-service/v1/quickbook/10101';
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
@@ -159,6 +161,7 @@ async function check(browser) {
         notify(best >= CFG.wantSeats ? `🍿 ${best} seats together – Dune IMAX ${fmt(e)}` : `2 seats together – Dune IMAX ${fmt(e)}`,
           desc, e.bookingRouterLaunchLink);
         log('  BOOK:', e.bookingRouterLaunchLink);
+        if (CFG.openBrowser && process.platform === 'darwin') execFile('open', ['-a', 'Google Chrome', e.bookingRouterLaunchLink], () => {});
       }
       state.alerted[e.id] = blocks.length ? key : undefined;
     } catch (err) {
@@ -170,6 +173,11 @@ async function check(browser) {
   save();
 }
 
+if (CFG.activeHours) {
+  const [from, to] = CFG.activeHours.split('-').map(Number);
+  const h = new Date().getHours();
+  if (h < from || h >= to) process.exit(0);
+}
 const browser = await chromium.launch({ headless: !process.env.HEADED });
 const once = process.argv.includes('--once');
 log(`Watching Dune IMAX in Prague: rows ${CFG.minRow}+, seats ${CFG.seatFrom}-${CFG.seatTo}, ${CFG.minSeats}+ together, every ${CFG.intervalMin} min`);
