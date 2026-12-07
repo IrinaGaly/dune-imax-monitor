@@ -1,2 +1,7 @@
 detected_at_utc,type,show_date,show_time,cinema,auditorium,event_id,detail
 2026-12-07T02:45:42.831Z,seats_released,2026-12-15,20:40,Praha Flora,IMAX VOLVO,249034,0.0156 -> 0.0182
+2026-12-07T12:33:23.534Z,seats_released,2026-12-16,00:01,Praha Flora,IMAX VOLVO,267892,0.0468 -> 0.0519
+2026-12-07T12:33:23.534Z,seats_released,2026-12-16,18:00,Praha Slovanský dům,Sál 01,267961,0.786 -> 0.7953
+2026-12-07T12:33:23.534Z,seats_released,2026-12-17,14:00,Praha Flora,IMAX VOLVO,267902,0.0545 -> 0.0571
+2026-12-07T12:33:23.534Z,seats_released,2026-12-18,10:40,Praha Flora,IMAX VOLVO,267906,0.0545 -> 0.0571
+2026-12-07T12:33:23.534Z,seats_released,2026-12-18,17:20,Praha Flora,IMAX VOLVO,267909,0.0338 -> 0.039
