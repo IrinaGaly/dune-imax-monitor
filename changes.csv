@@ -5,3 +5,24 @@ detected_at_utc,type,show_date,show_time,cinema,auditorium,event_id,detail
 2026-12-07T12:33:23.534Z,seats_released,2026-12-17,14:00,Praha Flora,IMAX VOLVO,267902,0.0545 -> 0.0571
 2026-12-07T12:33:23.534Z,seats_released,2026-12-18,10:40,Praha Flora,IMAX VOLVO,267906,0.0545 -> 0.0571
 2026-12-07T12:33:23.534Z,seats_released,2026-12-18,17:20,Praha Flora,IMAX VOLVO,267909,0.0338 -> 0.039
+2026-12-08T02:45:36.594Z,seats_released,2026-12-15,14:00,Praha Flora,IMAX VOLVO,248952,0.0156 -> 0.0182
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-15,18:50,Praha Flora,Sál 06,298652,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-15,20:10,Praha Flora,Sál 02,298607,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-15,21:00,Praha Flora,Sál 01,298601,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-15,21:50,Praha Flora,Sál 06,298654,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-15,21:20,Praha Chodov,Sál 09,297615,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-15,18:30,Praha Letňany,Sál 02,298267,free 0.9931
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-15,21:30,Praha Letňany,Sál 02,298285,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-15,21:30,Praha Nový Smíchov,Sál 09,299039,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-15,21:30,Praha Slovanský dům,Sál 06,296919,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-15,18:50,Praha Zličín,Sál 02,297642,free 1
+2026-12-08T02:45:36.594Z,seats_released,2026-12-15,21:00,Praha Zličín,Sál 06,267692,0.9318 -> 0.9369
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-16,17:00,Praha Flora,Sál 08,298772,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-16,20:05,Praha Flora,Sál 08,298773,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-16,17:30,Praha Chodov,Sál 11,298002,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-16,18:30,Praha Slovanský dům,Sál 06,297101,free 1
+2026-12-08T02:45:36.594Z,showtime_added,2026-12-16,21:30,Praha Slovanský dům,Sál 06,297105,free 1
+2026-12-08T02:45:36.594Z,seats_released,2026-12-17,20:30,Praha Chodov,Sál 11,267724,0.9526 -> 0.9635
+2026-12-08T02:45:36.594Z,seats_released,2026-12-18,10:40,Praha Flora,IMAX VOLVO,267906,0.0571 -> 0.0623
+2026-12-08T02:45:36.594Z,seats_released,2026-12-19,14:00,Praha Flora,IMAX VOLVO,267913,0.0338 -> 0.0364
+2026-12-08T02:45:36.594Z,seats_released,2026-12-22,17:00,Praha Nový Smíchov,Sál 02,291396,0.9461 -> 0.9515
