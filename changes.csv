@@ -26,3 +26,19 @@ detected_at_utc,type,show_date,show_time,cinema,auditorium,event_id,detail
 2026-12-08T02:45:36.594Z,seats_released,2026-12-18,10:40,Praha Flora,IMAX VOLVO,267906,0.0571 -> 0.0623
 2026-12-08T02:45:36.594Z,seats_released,2026-12-19,14:00,Praha Flora,IMAX VOLVO,267913,0.0338 -> 0.0364
 2026-12-08T02:45:36.594Z,seats_released,2026-12-22,17:00,Praha Nový Smíchov,Sál 02,291396,0.9461 -> 0.9515
+2026-12-08T13:53:22.470Z,seats_released,2026-12-15,18:00,Praha Nový Smíchov,Sál 03,267840,0.6628 -> 0.686
+2026-12-08T13:53:22.470Z,seats_released,2026-12-16,19:00,Praha Nový Smíchov,Sál 05,276271,0.7647 -> 0.7738
+2026-12-08T13:53:22.470Z,seats_released,2026-12-16,18:00,Praha Slovanský dům,Sál 01,267961,0.7535 -> 0.786
+2026-12-08T13:53:22.470Z,seats_released,2026-12-16,21:00,Praha Slovanský dům,Sál 01,267962,0.9209 -> 0.9535
+2026-12-08T13:53:22.470Z,seats_released,2026-12-17,18:00,Praha Slovanský dům,Sál 01,267963,0.707 -> 0.7302
+2026-12-08T13:53:22.470Z,seats_released,2026-12-17,21:00,Praha Slovanský dům,Sál 01,267964,0.9349 -> 0.9674
+2026-12-08T13:53:22.470Z,seats_released,2026-12-18,18:00,Praha Letňany,Sál 08,267814,0.8605 -> 0.8673
+2026-12-08T13:53:22.470Z,seats_released,2026-12-18,21:00,Praha Slovanský dům,Sál 01,267968,0.9395 -> 0.9721
+2026-12-08T13:53:22.470Z,seats_released,2026-12-19,18:00,Praha Slovanský dům,Sál 01,267966,0.7953 -> 0.8186
+2026-12-08T13:53:22.470Z,seats_released,2026-12-19,21:00,Praha Slovanský dům,Sál 01,267969,0.9442 -> 0.986
+2026-12-08T13:53:22.470Z,seats_released,2026-12-20,10:40,Praha Flora,IMAX VOLVO,267916,0.0597 -> 0.0675
+2026-12-08T13:53:22.470Z,seats_released,2026-12-20,20:40,Praha Flora,IMAX VOLVO,267928,0.0623 -> 0.0649
+2026-12-08T13:53:22.470Z,seats_released,2026-12-20,18:00,Praha Slovanský dům,Sál 01,267967,0.8093 -> 0.8372
+2026-12-08T13:53:22.470Z,seats_released,2026-12-20,21:00,Praha Slovanský dům,Sál 01,267970,0.9488 -> 0.9907
+2026-12-08T13:53:22.470Z,seats_released,2026-12-21,18:00,Praha Slovanský dům,Sál 01,291533,0.9209 -> 0.9442
+2026-12-08T13:53:22.470Z,seats_released,2026-12-21,21:00,Praha Slovanský dům,Sál 01,291534,0.9581 -> 1
