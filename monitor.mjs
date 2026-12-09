@@ -12,8 +12,8 @@ const CFG = {
   auditoriumMatch: /IMAX/i,
   minStartHour: 10,                  // skip 9:00 morning shows
   minRow: Number(process.env.MIN_ROW || 5), // row 5 and further back
-  seatFrom: 8, seatTo: 15,           // seat numbers 8..15 (center block)
-  wantSeats: 3,                      // ideal
+  seatFrom: 19, seatTo: 22,          // seat numbers 19..22 (center of the hall)
+  wantSeats: 2,                      // 2 tickets needed
   minSeats: 2,                       // also alert for 2 together
   intervalMin: Number(process.env.INTERVAL_MIN || 5),
   fullRecheckMin: 30,                // re-read seat maps even if availability unchanged
