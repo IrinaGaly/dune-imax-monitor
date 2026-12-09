@@ -42,3 +42,5 @@ detected_at_utc,type,show_date,show_time,cinema,auditorium,event_id,detail
 2026-12-08T13:53:22.470Z,seats_released,2026-12-20,21:00,Praha Slovanský dům,Sál 01,267970,0.9488 -> 0.9907
 2026-12-08T13:53:22.470Z,seats_released,2026-12-21,18:00,Praha Slovanský dům,Sál 01,291533,0.9209 -> 0.9442
 2026-12-08T13:53:22.470Z,seats_released,2026-12-21,21:00,Praha Slovanský dům,Sál 01,291534,0.9581 -> 1
+2026-12-09T00:30:31.662Z,seats_released,2026-12-15,18:00,Praha Zličín,Sál 06,248946,0.6667 -> 0.6692
+2026-12-09T00:30:31.662Z,seats_released,2026-12-18,18:40,Praha Nový Smíchov,Sál 03,267872,0.7384 -> 0.75
